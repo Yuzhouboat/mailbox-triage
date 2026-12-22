@@ -86,7 +86,7 @@ In Codex, use `$mailbox-triage` the same way (Gmail there depends on Codex's own
 
 ## Scheduled runs
 
-`claude-session/` runs mailbox-triage unattended on a cron schedule in a tmux session (set up by `claude-session/setup.sh`, from [claude-session](https://github.com/Yuzhouboat/claude-session)). `claude-session/claude-schedule.conf` sets the schedule and the prompt. Exchange credentials for cron runs come from `~/.env`, which the scheduler sources before starting Claude.
+Run mailbox-triage unattended with an Orca automation: an hourly automation on this workspace whose prompt is `/mailbox-triage please triage my exchange and gmail mailbox for the last 7 days`. Create it with `orca automations create --name "Mailbox triage" --trigger hourly --provider claude --workspace <this workspace> --prompt "<prompt above>"`. The Exchange environment variables (see Setup) must be visible to the agent Orca launches.
 
 ## Configuration
 
