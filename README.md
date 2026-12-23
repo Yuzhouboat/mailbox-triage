@@ -1,33 +1,10 @@
 # Mailbox Triage
 
-A Claude Code and Codex plugin that triages your email inbox — Exchange, Gmail, or both — with automated classification, filing, and a draft report per run.
-
-Part of the [yuzhou-agent-toolkit](https://github.com/Yuzhouboat/yuzhou-agent-toolkit) plugin marketplace.
+A Claude Code and Codex skill that triages your email inbox — Exchange, Gmail, or both — with automated classification, filing, and a draft report per run.
 
 ## Install
 
-**Claude Code, via the marketplace:**
-
-```
-/plugin marketplace add Yuzhouboat/yuzhou-agent-toolkit
-/plugin install mailbox-triage -s user       # every project on this machine (default)
-/plugin install mailbox-triage -s project    # this repo only, via .claude/settings.json
-```
-
-**Codex, via the same marketplace:**
-
-```bash
-codex plugin marketplace add git@github.com:Yuzhouboat/yuzhou-agent-toolkit.git
-codex plugin add mailbox-triage@yuzhou-agent-toolkit
-```
-
-Codex has no project-scope install — `codex plugin add` always installs machine-wide, unlike
-Claude Code's `-s user|project`. Both install paths above were verified with a real install
-(`claude plugin install` / `codex plugin add`); see the
-[yuzhou-agent-toolkit README](https://github.com/Yuzhouboat/yuzhou-agent-toolkit#claude-code-plugin-marketplace)
-for the full verification notes.
-
-**Any agent, via a global symlink:** see "Register the skill globally" below.
+Clone this repository: Claude Code and Codex pick the skill up inside it through `.claude/skills` and `.agents/skills`. To use it in other projects, register it globally.
 
 ## Register the skill globally
 
@@ -86,7 +63,15 @@ In Codex, use `$mailbox-triage` the same way (Gmail there depends on Codex's own
 
 ## Scheduled runs
 
-Run mailbox-triage unattended with an Orca automation: an hourly automation on this workspace whose prompt is `/mailbox-triage please triage my exchange and gmail mailbox for the last 7 days`. Create it with `orca automations create --name "Mailbox triage" --trigger hourly --provider claude --workspace <this workspace> --prompt "<prompt above>"`. The Exchange environment variables (see Setup) must be visible to the agent Orca launches.
+Run mailbox-triage unattended with an hourly Orca automation on this workspace. Its files are in [`.orca/`](.orca): `prompt.md` is the automation prompt, and `close-old-tabs.py` is the precheck that closes earlier runs' tabs before each new run. Each final reply ends with the command that resumes that conversation, and stays readable in the run history.
+
+```bash
+orca automations create --name "Mailbox triage" --trigger hourly --provider claude \
+  --workspace path:"$PWD" --prompt "$(cat .orca/prompt.md)" \
+  --precheck "python3 $PWD/.orca/close-old-tabs.py"
+```
+
+After editing `prompt.md`, apply it with `orca automations edit <id> --prompt "$(cat .orca/prompt.md)"`. The Exchange environment variables (see Setup) must be visible to the agent Orca launches.
 
 ## Configuration
 
