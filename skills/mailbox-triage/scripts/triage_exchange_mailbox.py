@@ -37,7 +37,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--days", type=int, default=1, help="Look back this many days from now")
     parser.add_argument("--unread-only", action="store_true", help="Only return unread messages")
     parser.add_argument("--limit", type=int, default=500, help="Maximum number of messages to return")
-    parser.add_argument("--download-attachments", action="store_true", help="Download file attachments to disk")
+    parser.add_argument("--download-attachments", action="store_true", help="Download file attachments, including inline images, to disk")
     parser.add_argument("--attachment-dir", help="Directory for downloaded attachments")
     return parser.parse_args()
 
@@ -119,7 +119,8 @@ def normalize_message(message: Any, config: Dict[str, Any], attachment_root: Opt
 
     text_body = normalize_text(getattr(message, "text_body", None) or getattr(message, "body", None))
     attachments = []
-    if attachment_root is not None and getattr(message, "has_attachments", False):
+    # Don't gate on has_attachments: Exchange reports False when every attachment is inline.
+    if attachment_root is not None and getattr(message, "attachments", None):
         attachments = download_attachments(message, attachment_root)
     else:
         for attachment in getattr(message, "attachments", []) or []:
@@ -177,7 +178,6 @@ def main() -> int:
             "is_read",
             "text_body",
             "body",
-            "has_attachments",
             "attachments",
             "message_id",
             "sender",

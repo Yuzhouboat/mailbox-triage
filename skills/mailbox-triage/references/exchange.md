@@ -21,7 +21,7 @@ Flags: `--days N` (rolling window, default 1), `--unread-only`, `--limit N` (def
 
 ## Attachments
 
-Rerun the fetch with `--download-attachments` and inspect the saved files. If retrieval fails, mark the item unverified and say what blocked it.
+Rerun the fetch with `--download-attachments` and inspect the saved files. Inline images are saved too: some reports, such as Tableau subscriptions, are only an image in the body, saved alongside logos and banners. If retrieval fails, mark the item unverified and say what blocked it.
 
 ## File
 
