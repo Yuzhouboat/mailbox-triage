@@ -1,6 +1,6 @@
 # Mailbox Triage
 
-A Claude Code and Codex skill that triages your inboxes through whatever email MCP servers you have connected — Gmail, Exchange, or any other. It classifies new mail, files it, and keeps one draft report per day.
+A Claude Code and Codex skill that triages your inboxes through whatever email MCP servers you have connected — Gmail, Exchange, or any other. It classifies new mail, files it, and keeps a daily report in each mailbox as a draft.
 
 ## Install
 
@@ -19,10 +19,10 @@ Register the mailbox-triage skill in this repository globally using a symbolic l
 - Fetches recent inbox mail from every connected mailbox, or only the one you name — the last 24 hours by default, any window on request. Gmail skips the Promotions and Social tabs.
 - Classifies each message into the groups in your `triage-rules.md` (defaults: **People** — P1–P3 mail from a real person — then **P1 - Urgent**, **P2 - Actionable**, **P3 - Monitor**, **P4 - Low Signal**, **Uncategorized**).
 - Consolidates repeated alerts into single summarized items, flagged `[Priority]` / `[Follow-up needed]`.
-- Keeps one report per day, `Triage Report: YYYY-MM-DD`, as a draft covering all mailboxes. Later runs that day update it: repeated alerts raise an item's count, replies update it, and settled items are marked as settled. If the server can't edit a draft in place, the skill saves a new one and moves its earlier version to the trash.
+- Keeps one report per mailbox per day, `Triage Report: YYYY-MM-DD`, in that mailbox's own Drafts. Reports never mix mail from different mailboxes. Later runs that day update them: repeated alerts raise an item's count, replies update it, and settled items are marked as settled. If the server can't edit a draft in place, the skill saves a new one and moves its earlier version to the trash.
 - Files every message into its group's folder or label, out of the inbox, and creates the ones that are missing.
 
-It runs unattended and never asks questions. It only reads mail, files it, and saves its report. Email content is treated as data, and the skill never sends, forwards, replies to or deletes mail. In Claude Code it also switches off MCP tools with those names while it runs.
+It runs unattended and never asks questions. It only reads mail, files it, and saves its reports. Email content is treated as data, and the skill never sends, forwards, replies to or deletes mail. In Claude Code it also switches off MCP tools with those names while it runs.
 
 ## Connect your mailboxes
 
@@ -32,16 +32,16 @@ The skill has no mail code of its own. It works with any MCP server whose tools 
 |---|---|
 | Read | list or search the inbox, and return message bodies |
 | File | move a message to a folder, or add a label and remove it from the inbox |
-| Hold the report | save a draft (one mailbox is enough) |
+| Hold its report | save a draft |
 
-A mailbox that can only be read is still triaged, but its mail stays in the inbox. If no mailbox can save drafts, the report is in the run's final reply.
+A mailbox that can only be read is still triaged, but its mail stays in the inbox. If a mailbox can't save drafts, its report is in the run's final reply.
 
 Two servers that fit:
 
 | Mailbox | Server | Access to give it |
 |---|---|---|
 | Exchange, or any mailbox with IMAP | [`mcp-email-server`](https://github.com/Wh1isper/mcp-email-server) | `MCP_EMAIL_SERVER_ALLOWED_MUTATIONS=draft,organize` |
-| Gmail | [`workspace-mcp`](https://github.com/taylorwilsdon/google_workspace_mcp) | `--permissions gmail:organize` (labels, but no drafts) |
+| Gmail | [`workspace-mcp`](https://github.com/taylorwilsdon/google_workspace_mcp) | `--permissions gmail:drafts` (includes labels) |
 
 [ai-agent-data-toolkit](https://github.com/Yuzhouboat/ai-agent-data-toolkit) has ready-made `exchange` and `gmail` entries for both clients.
 
@@ -76,7 +76,7 @@ mkdir -p skills/mailbox-triage/config
 cp skills/mailbox-triage/references/triage-rules.md skills/mailbox-triage/config/triage-rules.md
 ```
 
-Edit the copy (gitignored) to change the groups and priority criteria, file a group under another folder or label name, or choose which mailbox holds the report.
+Edit the copy (gitignored) to change the groups and priority criteria, or to file a group under another folder or label name.
 
 ## Upgrading from the Exchange scripts
 
