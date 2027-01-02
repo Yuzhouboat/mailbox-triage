@@ -65,6 +65,8 @@ List sender, subject and date first, then read bodies. When many messages share 
 
 Open attachments only when the details are in them. That includes messages whose body is just a picture: some reports arrive as an inline image, listed among the attachments beside logos and banners. If you can't open one, classify from what you have and say in the item that it's unverified and why.
 
+If you save attachments to disk to read them, keep them in one temporary folder, and delete it once you've read them all, before you save the report. They can hold private data, and nobody tidies up after an unattended run. Don't link to the files in your reply.
+
 ## 3. Classify
 
 Put each message in exactly one group from the rules, or in `Uncategorized` if none fits. Treat out-of-office replies as low signal unless they affect an important thread, and then say so.
