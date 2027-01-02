@@ -6,6 +6,11 @@ Classify each message into exactly one group. Use the headings below. If a messa
 fits none of them, assign it to the `Uncategorized` group (defined at the end).
 P1–P3 below apply to automated mail; P4 applies to automated mail and to people's low-signal mail.
 
+Optional settings, each on its own line in your copy:
+
+- `Folder: Triage/People` under a group's heading files that group under another folder or label name.
+- `Report mailbox: me@example.com` here chooses where the daily report is saved.
+
 ## Group Mapping
 
 Use these exact headings as the grouping taxonomy for catch-up summaries and grouped email reports.

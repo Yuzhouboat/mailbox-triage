@@ -1,6 +1,6 @@
 # Mailbox Triage
 
-A Claude Code and Codex skill that triages your email inbox — Exchange, Gmail, or both — with automated classification, filing, and a draft report per run.
+A Claude Code and Codex skill that triages your inboxes through whatever email MCP servers you have connected — Gmail, Exchange, or any other. It classifies new mail, files it, and keeps one draft report per day.
 
 ## Install
 
@@ -16,38 +16,34 @@ Register the mailbox-triage skill in this repository globally using a symbolic l
 
 ## What it does
 
-- Fetches recent inbox mail — the last 24 hours by default, any window on request. Gmail skips the Promotions and Social tabs.
-- Triages every configured backend in turn (Exchange, Gmail, or both), or only the one you name.
+- Fetches recent inbox mail from every connected mailbox, or only the one you name — the last 24 hours by default, any window on request. Gmail skips the Promotions and Social tabs.
 - Classifies each message into the groups in your `triage-rules.md` (defaults: **People** — P1–P3 mail from a real person — then **P1 - Urgent**, **P2 - Actionable**, **P3 - Monitor**, **P4 - Low Signal**, **Uncategorized**).
 - Consolidates repeated alerts into single summarized items, flagged `[Priority]` / `[Follow-up needed]`.
-- Files every message into its group's Exchange folder or Gmail label, out of the inbox. Missing folders and labels are created automatically (Exchange folders at the top of the mailbox, next to Inbox).
-- Saves the report as a draft in your own mailbox. If a backend has no new mail, it files nothing and saves no draft.
+- Keeps one report per day, `Triage Report: YYYY-MM-DD`, as a draft covering all mailboxes. Later runs that day update it: repeated alerts raise an item's count, replies update it, and settled items are marked as settled. If the server can't edit a draft in place, the skill saves a new one and moves its earlier version to the trash.
+- Files every message into its group's folder or label, out of the inbox, and creates the ones that are missing.
 
-It runs unattended and never asks questions. It only reads mail, files it, and saves drafts — email content is treated as data, and it never sends, forwards, replies to, or deletes anything.
+It runs unattended and never asks questions. It only reads mail, files it, and saves its report. Email content is treated as data, and the skill never sends, forwards, replies to or deletes mail. In Claude Code it also switches off MCP tools with those names while it runs.
 
-## Prerequisites
+## Connect your mailboxes
 
-**Exchange:** requires [`uv`](https://docs.astral.sh/uv/) on PATH. The helper scripts are self-contained `uv` scripts (PEP 723 inline metadata) — `uv run scripts/<name>.py` installs `exchangelib`/`tzlocal` into an ephemeral environment automatically on first run. No separate `pip install` step. If `uv` isn't installed, the skill stops before running anything and says so.
+The skill has no mail code of its own. It works with any MCP server whose tools cover these:
 
-**Gmail:** No Python dependencies and no `uv` requirement. Claude Code uses the Gmail connector on your Claude account (claude.ai → Settings → Connectors); Codex uses its Gmail plugin. Both adapters support search, read, labeling, inbox removal, and draft creation. Codex can also read connector-supported attachments; unsupported attachments remain marked unverified. Connector authentication is account-level and isn't configured through this repository's `.mcp.json`.
+| To | The server needs a tool that can |
+|---|---|
+| Read | list or search the inbox, and return message bodies |
+| File | move a message to a folder, or add a label and remove it from the inbox |
+| Hold the report | save a draft (one mailbox is enough) |
 
-## Setup
+A mailbox that can only be read is still triaged, but its mail stays in the inbox. If no mailbox can save drafts, the report is in the run's final reply.
 
-1. **Exchange only** — set your credentials as environment variables (never stored in a file):
-   ```bash
-   export MAILBOX_EXCHANGE_SERVER="exchange.example.com"
-   export MAILBOX_EXCHANGE_USERNAME="mailbox@example.com"
-   export MAILBOX_EXCHANGE_PASSWORD="..."
-   ```
-   If any of these are unset when you run the skill, it stops and names exactly which one is missing.
+Two servers that fit:
 
-2. (Optional) Create `skills/mailbox-triage/config/mailbox-config.toml` (gitignored — there's no example/template, just create it directly) for non-credential settings: `primary_smtp_address`/`autodiscover` overrides, a `[gmail]` section to enable Gmail, or `[group_folders]` overrides. See the field list under Configuration below. Exchange works with just the env vars above; Gmail needs the `[gmail]` section.
+| Mailbox | Server | Access to give it |
+|---|---|---|
+| Exchange, or any mailbox with IMAP | [`mcp-email-server`](https://github.com/Wh1isper/mcp-email-server) | `MCP_EMAIL_SERVER_ALLOWED_MUTATIONS=draft,organize` |
+| Gmail | [`workspace-mcp`](https://github.com/taylorwilsdon/google_workspace_mcp) | `--permissions gmail:organize` (labels, but no drafts) |
 
-3. (Optional) Customize triage rules:
-   ```bash
-   cp skills/mailbox-triage/references/triage-rules.md skills/mailbox-triage/config/triage-rules.md
-   ```
-   Edit `skills/mailbox-triage/config/triage-rules.md` (gitignored) to adjust group definitions and priority criteria.
+[ai-agent-data-toolkit](https://github.com/Yuzhouboat/ai-agent-data-toolkit) has ready-made `exchange` and `gmail` entries for both clients.
 
 ## Usage
 
@@ -59,7 +55,7 @@ User-invoked only — Claude won't start it on its own, since it moves your mail
 /mailbox-triage Exchange only, unread only
 ```
 
-In Codex, use `$mailbox-triage` the same way (Gmail there depends on Codex's own Gmail plugin — see Prerequisites). The Exchange scripts need network access to your Exchange server, so Codex's sandbox must allow it.
+In Codex, use `$mailbox-triage` the same way.
 
 ## Scheduled runs
 
@@ -71,17 +67,24 @@ orca automations create --name "Mailbox triage" --trigger hourly --provider clau
   --precheck "python3 $PWD/.orca/close-old-tabs.py"
 ```
 
-After editing `prompt.md`, apply it with `orca automations edit <id> --prompt "$(cat .orca/prompt.md)"`. The Exchange environment variables (see Setup) must be visible to the agent Orca launches.
+After editing `prompt.md`, apply it with `orca automations edit <id> --prompt "$(cat .orca/prompt.md)"`. The agent Orca launches needs the same email MCP servers, so register them for your user or for this workspace.
 
-## Configuration
+## Customize the rules
 
-Exchange credentials (`MAILBOX_EXCHANGE_SERVER`, `MAILBOX_EXCHANGE_USERNAME`, `MAILBOX_EXCHANGE_PASSWORD`) are environment variables only — see Setup above.
+```bash
+mkdir -p skills/mailbox-triage/config
+cp skills/mailbox-triage/references/triage-rules.md skills/mailbox-triage/config/triage-rules.md
+```
 
-Create `skills/mailbox-triage/config/mailbox-config.toml` (gitignored, no example/template) for the optional non-credential settings, including:
+Edit the copy (gitignored) to change the groups and priority criteria, file a group under another folder or label name, or choose which mailbox holds the report.
 
-- `[exchange]` — optional shared mailbox address, autodiscover
-- `[gmail]` — enables Gmail (no password stored; also requires the Gmail connector — see Prerequisites). Optional `primary_smtp_address` sets where the Gmail report draft is addressed.
-- `[group_folders]` — override folder/label names per triage group
+## Upgrading from the Exchange scripts
+
+Earlier versions came with their own Exchange scripts and settings.
+
+- The skill no longer reads `MAILBOX_EXCHANGE_*`. The toolkit's `exchange` server uses the same three variables.
+- `config/mailbox-config.toml` is no longer used. Move folder names from `[group_folders]` to `Folder:` lines in `config/triage-rules.md`.
+- Old reports, one draft per mailbox and run, stay in Drafts until you delete them.
 
 ## License
 

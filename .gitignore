@@ -10,12 +10,8 @@ __pycache__/
 *.py[cod]
 *.pyo
 
-# Local, per-checkout config — no example/template file, create these directly
-skills/mailbox-triage/config/mailbox-config.toml
-mailbox-config.toml
-
-# Local, per-checkout triage rules (keep the bundled reference copy tracked)
-skills/mailbox-triage/config/triage-rules.md
+# Local, per-checkout triage rules (the bundled copy in references/ is tracked)
+skills/mailbox-triage/config/
 
 # Editor / OS noise
 *.swp
